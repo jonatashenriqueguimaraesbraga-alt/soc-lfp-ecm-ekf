@@ -5,3 +5,5 @@ resultados/
 resultados ekf/
 __pycache__/
 .ipynb_checkpoints/
+!filtro_particulas/video/*.mp4
+figuras/

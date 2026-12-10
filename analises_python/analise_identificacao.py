@@ -16,15 +16,14 @@
 from pathlib import Path                      # para montar os caminhos das pastas
 import sys                                    # para ler argumento opcional da linha de comando
 
-PASTA_SCRIPT = Path(__file__).resolve().parent                      # pasta deste script (codigo)
-PASTA_TRABALHO = PASTA_SCRIPT.parent                                # pasta trabalho_final_lstm
-PASTA_MESTRADO = PASTA_TRABALHO.parent.parent                       # pasta Mestrado automacao
+PASTA_SCRIPT = Path(__file__).resolve().parent                      # pasta deste script (analises_python)
+PASTA_REPO = PASTA_SCRIPT.parent                                    # raiz do repositorio
+PASTA_EKF = PASTA_REPO / "matlab_cc_ekf" / "resultados ekf"        # pasta criada pelo MATLAB (so leitura)
 if len(sys.argv) > 1:                                               # se passar um caminho ao rodar
-    PASTA_MESTRADO = Path(sys.argv[1])                              # usa esse caminho como base
-PASTA_EKF = PASTA_MESTRADO / "SISTEMAS DE CONTROLE AUTOMOTIVO" / "resultados ekf"   # fonte dos dados (so leitura)
+    PASTA_EKF = Path(sys.argv[1])                                   # usa essa pasta 'resultados ekf'
 PASTA_PREV = PASTA_EKF / "resultados_lstm_v10_10s" / "previsoes"   # previsoes das 10 redes e do comite
-PASTA_RES = PASTA_TRABALHO / "resultados"                           # onde salvar os .csv
-PASTA_FIG = PASTA_TRABALHO / "figuras"                              # onde salvar as figuras
+PASTA_RES = PASTA_SCRIPT / "resultados"                             # onde salvar os .csv
+PASTA_FIG = PASTA_SCRIPT / "figuras"                                # onde salvar as figuras
 
 PERFIS = ["val100", "fuds", "us06"]                                 # perfis de teste
 NOME_PERFIL = {"val100": "val100", "fuds": "FUDS", "us06": "US06"}  # nome para tabelas e figuras

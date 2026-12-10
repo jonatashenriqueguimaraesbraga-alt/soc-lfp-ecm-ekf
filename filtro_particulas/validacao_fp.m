@@ -12,8 +12,10 @@ clear; clc; close all;
 % ===================== CONFIGURACOES =====================
 % etapa da validacao: 'sigma0', 'diversidade' ou 'N'
 etapa = 'N';
-% pasta dos .csv a 1 s gerados no trabalho de controle
-pasta_dados = 'C:\Users\misys\Downloads\Mestrado automacao\SISTEMAS DE CONTROLE AUTOMOTIVO\resultados ekf\dados_lstm_v10';
+% pasta deste script (filtro_particulas); se rodar por trechos, usa a pasta atual
+pasta_fp = fileparts(mfilename('fullpath')); if isempty(pasta_fp), pasta_fp = pwd; end
+% pasta dos .csv a 1 s gerados pelo matlab_cc_ekf (gerar_dados_lstm_v10)
+pasta_dados = fullfile(pasta_fp, '..', 'matlab_cc_ekf', 'resultados ekf', 'dados_lstm_v10');
 % pasta dos resultados
 pasta_res = fullfile(pwd, 'resultados');
 % perfis de validacao

@@ -1,7 +1,7 @@
 % SALVAR FIGURAS - salva todas as figuras abertas em PDF vetorial (artigo) e PNG (visualização)
 % Nome do arquivo = número da figura + título do gráfico (do subplot de cima, quando houver vários)
 
-pasta = 'C:\Users\misys\Downloads\Mestrado automacao\SISTEMAS DE CONTROLE AUTOMOTIVO\resultados ekf';  % Pasta de destino
+pasta = fullfile(pwd, 'resultados ekf');  % Pasta de destino (a mesma dos outros scripts)
 if ~exist(pasta, 'dir'), mkdir(pasta); end                  % Cria a pasta se ela não existir
 
 figs = findobj('Type', 'figure');                           % Pega todas as figuras abertas

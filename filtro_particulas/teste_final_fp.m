@@ -8,8 +8,10 @@
 clear; clc; close all;
 
 % ===================== CONFIGURACOES =====================
-% pasta 'resultados ekf' do trabalho de controle (onde estao os .csv)
-pasta_ekf = 'C:\Users\misys\Downloads\Mestrado automacao\SISTEMAS DE CONTROLE AUTOMOTIVO\resultados ekf';
+% pasta deste script (filtro_particulas); se rodar por trechos, usa a pasta atual
+pasta_fp = fileparts(mfilename('fullpath')); if isempty(pasta_fp), pasta_fp = pwd; end
+% pasta 'resultados ekf' criada pelo matlab_cc_ekf (onde estao os .csv)
+pasta_ekf = fullfile(pasta_fp, '..', 'matlab_cc_ekf', 'resultados ekf');
 % pasta dos resultados
 pasta_res = fullfile(pwd, 'resultados');
 % perfis de teste

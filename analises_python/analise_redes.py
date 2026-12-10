@@ -11,22 +11,20 @@
 #   figuras/fig_sementes                   -> (a) treino x validacao por semente; (b) teste por semente (1 coluna)
 #   figuras/fig_soc_comite_fuds            -> SoC verdadeiro, 10 redes e comite no FUDS; erro (1 coluna)
 # Como rodar: abrir no VS Code (ou Spyder) e rodar. Precisa de numpy, pandas e matplotlib.
-# Opcional: python analise_redes.py "C:\...\Mestrado automacao"  (pasta-base, se o script mudar de lugar)
+# Opcional: python analise_redes.py "<pasta resultados ekf>"  (se os dados estiverem em outro lugar)
 
 # ===================== CONFIGURACOES (mudar so aqui) =====================
 from pathlib import Path                      # para montar os caminhos das pastas
 import sys                                    # para ler argumento opcional da linha de comando
 
-PASTA_SCRIPT = Path(__file__).resolve().parent                      # pasta deste script (codigo)
-PASTA_TRABALHO = PASTA_SCRIPT.parent                                # pasta trabalho_final_lstm (Redes)
-PASTA_MESTRADO = PASTA_TRABALHO.parent.parent                       # pasta Mestrado automacao
+PASTA_SCRIPT = Path(__file__).resolve().parent                      # pasta deste script (analises_python)
+PASTA_EKF = PASTA_SCRIPT.parent / "matlab_cc_ekf" / "resultados ekf"   # pasta criada pelo MATLAB
 if len(sys.argv) > 1:                                               # se passar um caminho ao rodar
-    PASTA_MESTRADO = Path(sys.argv[1])                              # usa esse caminho como base
-PASTA_LSTM = (PASTA_MESTRADO / "SISTEMAS DE CONTROLE AUTOMOTIVO" / "resultados ekf"
-              / "resultados_lstm_v10_10s")                          # fonte (SO LEITURA: nada e gravado la)
+    PASTA_EKF = Path(sys.argv[1])                                   # usa essa pasta 'resultados ekf'
+PASTA_LSTM = PASTA_EKF / "resultados_lstm_v10_10s"                  # fonte (SO LEITURA: nada e gravado la)
 PASTA_PREV = PASTA_LSTM / "previsoes"                               # previsoes das 10 redes e do comite
-PASTA_RES = PASTA_TRABALHO / "resultados"                           # onde salvar os .csv
-PASTA_FIG = PASTA_TRABALHO / "figuras"                              # onde salvar as figuras
+PASTA_RES = PASTA_SCRIPT / "resultados"                             # onde salvar os .csv
+PASTA_FIG = PASTA_SCRIPT / "figuras"                                # onde salvar as figuras
 
 PERFIS = ["val100", "fuds", "us06"]                                 # perfis de teste
 NOME_PERFIL = {"val100": "val100", "fuds": "FUDS", "us06": "US06"}  # nome nas tabelas e figuras

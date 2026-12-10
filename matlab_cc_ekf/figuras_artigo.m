@@ -3,7 +3,7 @@
 % Fig. 3: erro do SoC (estimado - verdadeiro) da CC e dos dois EKF, mesmo caso
 % Formato IEEE: largura de uma coluna (8,8 cm), sem titulo interno, PDF vetorial
 
-pasta_artigo = 'C:\Users\misys\Downloads\Mestrado automacao\SISTEMAS DE CONTROLE AUTOMOTIVO\resultados ekf\artigo';  % Pasta de saida das figuras do artigo
+pasta_artigo = fullfile(pwd, 'resultados ekf', 'artigo');  % Pasta de saida das figuras do artigo (dentro da pasta do MATLAB)
 if ~exist(pasta_artigo, 'dir'), mkdir(pasta_artigo); end   % Cria a pasta se ela nao existir
 
 i90 = find(abs(lista_Soc0_est - 0.9) < 1e-9);              % Linha da condicao inicial de 90% (erro de 10%)

@@ -2,6 +2,7 @@
 % Fig. A: corrente, SoC e erro no tempo (FUDS, nominal, SoC0 assumido 90%, sorteio 1), com zoom no inicio
 % Fig. B: SoC e erro no tempo com bias (FUDS, SoC0 assumido 100%, sorteio 1): efeito do limite de 0%
 % Fig. C: RMSE e tempo por amostra x numero de particulas (validacao, 20 sorteios)
+% 07/12/2026: cores dos slides; com refazer_AB = false, so a Fig. C e refeita
 % Rodar depois do teste_final_fp.m e do validacao_fp.m (etapa 'N'): le os .mat e .csv da pasta resultados
 
 % comeca limpo
@@ -22,16 +23,20 @@ casoB = {'fuds', 'ref_bias', 100};
 zoom_min = 10;
 % pontos por curva so para exibir (os dados nao mudam)
 n_exib = 600;
+% true = refaz as Fig. A e B antigas; false = refaz so a Fig. C (o artigo usa as Fig. A e B do Python)
+refazer_AB = false;
 % =========================================================
 
 % cria a pasta das figuras se nao existir
 if ~exist(pasta_fig, 'dir'), mkdir(pasta_fig); end
 % series do sorteio 1 do teste final
 load(fullfile(pasta_res, 'fp_teste.mat'), 'series');
-% cores fixas em todas as figuras: SoC verdadeiro, CC, EKF, FP
-cor.ref = [0.45 0.80 0.50]; cor.cc = [0.45 0.45 0.45]; cor.ekf = [0.00 0.45 0.74]; cor.fp = [0.85 0.33 0.10];
+% cores iguais as dos slides e do video (07/12): verdadeiro preto, CC vermelho, EKF azul, FP laranja
+cor.ref = [0 0 0]; cor.cc = [0.839 0.153 0.157]; cor.ekf = [0.122 0.467 0.706]; cor.fp = [1.000 0.498 0.055];
 
 % ================= Fig. A: nominal, SoC0 assumido 90% =================
+% so refaz as Fig. A e B se pedido nas configuracoes
+if refazer_AB
 % posicao do caso na lista de series
 iA = find(strcmp({series.perfil}, casoA{1}) & strcmp({series.cenario}, casoA{2}) & [series.Soc0_est_pct] == casoA{3});
 % dados do caso
@@ -122,6 +127,8 @@ estilo_painel('(b) Erro do SoC', 'Tempo (min)', 'Erro (p.p.)');
 folga_y(0.08);
 % salva
 salvar_fig(figB, pasta_fig, sprintf('figB_soc_%s_%s_SoC0_%d', casoB{:}), [largura_cm 8]);
+% fim do if refazer_AB
+end
 
 % ================= Fig. C: varredura do numero de particulas =================
 % todas as rodadas da etapa N da validacao

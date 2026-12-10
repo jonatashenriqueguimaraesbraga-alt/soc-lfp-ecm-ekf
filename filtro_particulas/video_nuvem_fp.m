@@ -8,8 +8,10 @@
 clear; clc; close all;
 
 % ===================== CONFIGURACOES =====================
-% pasta 'resultados ekf' do trabalho de controle (onde estao os .csv)
-pasta_ekf = 'C:\Users\misys\Downloads\Mestrado automacao\SISTEMAS DE CONTROLE AUTOMOTIVO\resultados ekf';
+% pasta deste script (filtro_particulas); se rodar por trechos, usa a pasta atual
+pasta_fp = fileparts(mfilename('fullpath')); if isempty(pasta_fp), pasta_fp = pwd; end
+% pasta 'resultados ekf' criada pelo matlab_cc_ekf (onde estao os .csv)
+pasta_ekf = fullfile(pasta_fp, '..', 'matlab_cc_ekf', 'resultados ekf');
 % pasta dos resultados
 pasta_res = fullfile(pwd, 'resultados');
 % caso do video
@@ -32,8 +34,10 @@ t_fig_s = [0 1 600];
 janela_fig_pp = [75 102];
 % largura da Fig. D (cm)
 largura_cm = 8.9;
-% true = grava o video de novo; false = so refaz a Fig. D (o video ja esta pronto)
-gravar_video = false;
+% true = grava o video; false = nao grava
+gravar_video = true;
+% true = refaz a Fig. D do artigo (cores do video, cor_v); false = nao mexe nela
+refazer_figD = true;
 % =========================================================
 
 % parametros da celula -> struct bat
@@ -107,8 +111,11 @@ i_ser = find(strcmp({series.perfil}, perfil) & strcmp({series.cenario}, cenario)
 % mostra a diferenca maxima
 fprintf('Diferenca maxima para o FP do teste final: %.2e p.p.\n', 100*max(abs(Soc_fp - series(i_ser).Soc_fp)));
 
-% cores fixas: SoC verdadeiro, CC, EKF, FP
+% cores fixas da Fig. D do artigo: SoC verdadeiro, CC, EKF, FP
 cor.ref = [0.45 0.80 0.50]; cor.cc = [0.45 0.45 0.45]; cor.ekf = [0.00 0.45 0.74]; cor.fp = [0.85 0.33 0.10];
+% cores do video = cores dos slides (07/12, iguais a Controle): verdadeiro preto, CC vermelho, EKF azul, FP laranja
+% (#D62728, #1F77B4 e #FF7F0E, as cores do Python nas figuras dos slides)
+cor_v.ref = [0 0 0]; cor_v.cc = [0.839 0.153 0.157]; cor_v.ekf = [0.122 0.467 0.706]; cor_v.fp = [1.000 0.498 0.055];
 
 % ================= Video =================
 % so grava se pedido nas configuracoes
@@ -143,16 +150,16 @@ for k = k_video
     bordas = max(-2, c - meia_janela_pp):larg_bin_pp:min(102, c + meia_janela_pp);
     % peso de cada barra (soma dos pesos das particulas dentro dela, em %)
     peso = histograma_peso(100*nuvem_s(:,q), nuvem_w(:,q), bordas);
-    % SoC verdadeiro: faixa clara desenhada antes, para ficar por baixo das barras
-    plot([c c], [0 1000], '-', 'Color', cor.ref, 'LineWidth', 4);
+    % SoC verdadeiro: linha preta desenhada antes, para ficar por baixo das barras
+    plot([c c], [0 1000], '-', 'Color', cor_v.ref, 'LineWidth', 2.5);
     % barras do histograma por cima
-    bar(bordas(1:end-1) + larg_bin_pp/2, peso, 1, 'FaceColor', cor.fp, 'EdgeColor', 'none', 'FaceAlpha', 0.8);
+    bar(bordas(1:end-1) + larg_bin_pp/2, peso, 1, 'FaceColor', cor_v.fp, 'EdgeColor', 'none', 'FaceAlpha', 0.8);
     % CC
-    xline(100*Soc_cc(k), '--', 'Color', cor.cc, 'LineWidth', 1.5);
+    xline(100*Soc_cc(k), '--', 'Color', cor_v.cc, 'LineWidth', 1.5);
     % EKF
-    xline(100*Soc_ekf(k), '-.', 'Color', cor.ekf, 'LineWidth', 1.5);
+    xline(100*Soc_ekf(k), '-.', 'Color', cor_v.ekf, 'LineWidth', 1.5);
     % FP (media ponderada)
-    xline(100*Soc_fp(k), '-', 'Color', cor.fp, 'LineWidth', 1.5);
+    xline(100*Soc_fp(k), '-', 'Color', cor_v.fp, 'LineWidth', 1.5);
     % janela do eixo x
     xlim([bordas(1) bordas(end)]);
     % eixo y ajustado a barra mais alta (no minimo 10%, para a nuvem espalhada aparecer)
@@ -168,14 +175,14 @@ for k = k_video
     subplot(2, 1, 2); hold on;
     % pontos de exibicao ja passados, mais o atual
     ik = [ip(ip < k), k];
-    % SoC verdadeiro: faixa clara
-    plot(t_min(ik), 100*Soc_ref(ik), '-', 'Color', cor.ref, 'LineWidth', 3);
+    % SoC verdadeiro: linha preta por baixo (aparece dos dois lados quando o FP passa por cima dela)
+    plot(t_min(ik), 100*Soc_ref(ik), '-', 'Color', cor_v.ref, 'LineWidth', 2.5);
     % CC
-    plot(t_min(ik), 100*Soc_cc(ik), '--', 'Color', cor.cc, 'LineWidth', 1.2);
+    plot(t_min(ik), 100*Soc_cc(ik), '--', 'Color', cor_v.cc, 'LineWidth', 1.2);
     % EKF
-    plot(t_min(ik), 100*Soc_ekf(ik), '-.', 'Color', cor.ekf, 'LineWidth', 1.2);
+    plot(t_min(ik), 100*Soc_ekf(ik), '-.', 'Color', cor_v.ekf, 'LineWidth', 1.2);
     % FP
-    plot(t_min(ik), 100*Soc_fp(ik), '-', 'Color', cor.fp, 'LineWidth', 1.2);
+    plot(t_min(ik), 100*Soc_fp(ik), '-', 'Color', cor_v.fp, 'LineWidth', 1.2);
     % legenda criada antes do estilo
     lg = legend({'SoC verdadeiro', 'CC', 'EKF', 'FP'}, 'Location', 'northeast', 'NumColumns', 4);
     % eixos fixos (perfil inteiro)
@@ -203,6 +210,8 @@ fprintf('Video salvo em %s\n', arq_video);
 end
 
 % ================= Fig. D: nuvem em 3 instantes (artigo) =================
+% so refaz se pedido nas configuracoes (a Fig. D do artigo fica como esta)
+if refazer_figD
 % abre a figura no tamanho da coluna
 figD = figure('WindowStyle', 'normal', 'Units', 'centimeters', 'Position', [2 2 largura_cm 6]);
 % 3 paineis lado a lado
@@ -219,12 +228,12 @@ for j = 1:length(t_fig_s)
     nexttile; hold on;
     % peso de cada barra (%)
     peso = histograma_peso(100*nuvem_s(:,q), nuvem_w(:,q), bordas);
-    % SoC verdadeiro: faixa clara desenhada antes, para ficar por baixo das barras
-    hr = plot(100*Soc_ref(k)*[1 1], [0 1000], '-', 'Color', cor.ref, 'LineWidth', 2.0);
+    % SoC verdadeiro: linha preta desenhada antes, para ficar por baixo das barras
+    hr = plot(100*Soc_ref(k)*[1 1], [0 1000], '-', 'Color', cor_v.ref, 'LineWidth', 2.0);
     % histograma do peso das particulas por cima
-    hb = bar(bordas(1:end-1) + larg_bin_pp/2, peso, 1, 'FaceColor', cor.fp, 'EdgeColor', 'none');
+    hb = bar(bordas(1:end-1) + larg_bin_pp/2, peso, 1, 'FaceColor', cor_v.fp, 'EdgeColor', 'none');
     % EKF
-    he = xline(100*Soc_ekf(k), '-.', 'Color', cor.ekf, 'LineWidth', 0.8);
+    he = xline(100*Soc_ekf(k), '-.', 'Color', cor_v.ekf, 'LineWidth', 0.8);
     % janela fixa no eixo x
     xlim(janela_fig_pp);
     % eixo y ajustado a barra mais alta (no minimo 5%)
@@ -261,6 +270,8 @@ exportgraphics(figD, fullfile(pasta_fig, 'figD_nuvem_fuds_nominal_SoC0_90.pdf'),
 exportgraphics(figD, fullfile(pasta_fig, 'figD_nuvem_fuds_nominal_SoC0_90.png'), 'Resolution', 300, 'BackgroundColor', 'white');
 % confirma
 fprintf('Fig. D salva em %s\n', pasta_fig);
+% fim do if refazer_figD
+end
 
 % ================= Funcoes locais =================
 function peso = histograma_peso(x, w, bordas)

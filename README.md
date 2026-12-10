@@ -42,21 +42,26 @@ Arquivos `*_hppc.m`, `simulacao_bat.m`, `figuras_artigo.m` e `figuras_slides.m` 
 `L2_LSTM_SoC.ipynb`: rede com uma camada LSTM e saída linear em PyTorch. Entradas: corrente e tensão medidas; saída: SoC a cada 1 s. Escolha de neurônios e taxa de aprendizado pela validação, treino com 10 sementes e comitê (média das 10 redes). Os .csv gerados no MATLAB são lidos de uma pasta do Google Drive (ajustar o caminho na primeira célula).
 
 ### `filtro_particulas/` (MATLAB)
-Filtro de partículas com reamostragem de baixa variância e comparação com o EKF e a CC. Ordem de execução e descrição de cada arquivo em `LEIA.md`. O caminho da pasta de dados fica no início de `teste_rapido_fp.m`, `validacao_fp.m`, `teste_final_fp.m` e `video_nuvem_fp.m`.
+Filtro de partículas com reamostragem de baixa variância e comparação com o EKF e a CC. Ordem de execução e descrição de cada arquivo em `LEIA.md`. Inclui o script das figuras do artigo final (`figuras_cenarios_concepcao.py`) e o vídeo da nuvem de partículas (`video/`). Os dados são lidos de `matlab_cc_ekf/resultados ekf/`, sem caminho para ajustar.
 
 ### `analises_python/`
-Análises feitas sobre as previsões já salvas da LSTM (não treinam a rede):
+Análises e figuras feitas sobre os resultados já salvos (não treinam a rede nem simulam a célula):
 - `analise_identificacao.py`: FIT em simulação livre, erro por faixa de SoC e análise de resíduos (FAC e FCC).
 - `analise_redes.py`: busca de hiperparâmetros, efeito das sementes e comitês de 5 e 10 redes.
+- `ler_historico_pt.py`: extrai o RMSE por época gravado nos `.pt` do notebook (sem PyTorch). Uso: `python ler_historico_pt.py <pasta dos .pt> resultados/historico_treino_epocas.csv`.
+- `figuras_artigo_redes_v2.py` e `figuras_cenarios_redes.py`: figuras do artigo final de Redes Neurais (rodar depois do `analise_redes.py`).
+- `figuras_cenarios_controle.py` e `cc_ekf.py`: figuras do artigo final de Controle (CC e EKF refeitos em Python, linha a linha do MATLAB, conferidos pelo RMSE do `comparacao_final`).
 
-Precisam de `numpy`, `pandas` e `matplotlib`; os caminhos ficam no bloco de configurações no início de cada arquivo.
+Precisam de `numpy`, `pandas` e `matplotlib`. Leem `matlab_cc_ekf/resultados ekf/` (ou a pasta passada como argumento) e gravam em `analises_python/resultados/` e `analises_python/figuras/`.
 
 ## Ordem para reproduzir
-1. MATLAB: `gerar_dados_lstm_v10` (gera os .csv de treino, validação e teste).
-2. Colab: `L2_LSTM_SoC.ipynb` (treina as redes e salva as previsões).
-3. MATLAB: `comparacao_final` (CC × EKF × LSTM).
-4. MATLAB: pasta `filtro_particulas/`, na ordem do `LEIA.md`.
-5. Python: `analise_identificacao.py` e `analise_redes.py`.
+Nenhum caminho de computador precisa ser ajustado: tudo é relativo à pasta do repositório. Os scripts do MATLAB em `matlab_cc_ekf/` devem rodar com essa pasta como pasta atual; os dados e resultados ficam em `matlab_cc_ekf/resultados ekf/`.
+1. MATLAB (`matlab_cc_ekf/`): `gerar_dados_lstm` (val100), `gerar_dados_lstm_extra` e `gerar_dados_lstm_v10` (FUDS, US06, DST e perfis aleatórios). Geram os .csv de treino, validação e teste em `resultados ekf/dados_lstm*`.
+2. MATLAB: `rodar_cenarios` (CC e EKF nos mesmos sorteios de teste; grava `metricas_MC_todos.csv`).
+3. Colab: enviar as pastas `dados_lstm*` para o Drive (`pasta_base` na primeira célula), rodar `L2_LSTM_SoC.ipynb` e baixar a pasta de resultados da rodada para `matlab_cc_ekf/resultados ekf/resultados_lstm_v10_10s`.
+4. MATLAB: `comparacao_final` (CC × EKF × LSTM).
+5. MATLAB: pasta `filtro_particulas/`, na ordem do `LEIA.md` (inclui figuras e vídeo).
+6. Python (`analises_python/`): `analise_identificacao.py`, `analise_redes.py` e, para as figuras dos artigos finais, `figuras_artigo_redes_v2.py`, `figuras_cenarios_redes.py` e `figuras_cenarios_controle.py`.
 
 ## Autor
 Jônatas H. G. Braga – PPGESA/UFLA. Orientador: Prof. André Murilo de Almeida Pinto.
